@@ -1,0 +1,36 @@
+# Stabilized exoskeleton
+
+CPU-first research simulation for a pelvic-chassis hexapod. The initial
+model has a free base, 14 powered joints and a configurable rigid payload.
+The model is for mechanical investigation with simulated dummy loads.
+
+## Setup
+
+Use Python 3.11–3.14 and run these commands from the repository root.
+On Windows PowerShell, activate with `.venv/Scripts/Activate.ps1`.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[test]'
+python -m pytest -q
+```
+
+The dependency versions are pinned in `pyproject.toml`. Linux distributions
+that split out venv need the matching Python venv package for standard setup.
+
+## Run
+
+```sh
+python -m exoskeleton.compare_stances
+python -m exoskeleton.simulate
+python -m exoskeleton.simulate --payload-kg 75
+python -m mujoco.viewer --mjcf=exoskeleton/hexapod.xml
+```
+
+The viewer opens the default 30 kg MJCF and requires a graphical display.
+The headless simulation applies fixed zero joint-position targets and prints
+final normal loads, static support margin and actuator utilization.
+The stance comparison uses ideal point contacts in independent geometric layouts.
+
+See [architecture review](docs/architecture.md) and [implementation status](docs/status.md).

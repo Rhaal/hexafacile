@@ -1,0 +1,118 @@
+<mujoco model="pelvic hexapod v0.1">
+  <compiler angle="radian"/>
+  <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81"/>
+  <default>
+    <joint damping="4" armature="0.02"/>
+    <geom friction="0.8 0.005 0.0001"/>
+    <!-- shortcut: links have no collision geometry, add envelopes before clearance tests. -->
+    <default class="link">
+      <geom type="capsule" size="0.025" contype="0" conaffinity="0"/>
+    </default>
+    <default class="foot">
+      <geom type="sphere" size="0.04" mass="0.2" condim="3"/>
+      <site type="sphere" size="0.055" rgba="0 0.8 0 0.25"/>
+    </default>
+    <default class="rotary">
+      <position kp="850" kv="45" ctrlrange="-0.6 0.6" forcerange="-180 180"/>
+    </default>
+    <default class="linear">
+      <position kp="12000" kv="350" ctrlrange="-0.22 0.22" forcerange="-600 600"/>
+    </default>
+  </default>
+  <worldbody>
+    <geom name="floor" type="plane" size="3 3 0.1"/>
+    <body name="pelvis" pos="0 0 0.84">
+      <freejoint/>
+      <geom name="chassis" type="box" size="0.23 0.18 0.08" mass="12"/>
+      <geom name="payload" type="box" pos="0 0 0.24" size="0.17 0.14 0.15" mass="30"/>
+      <site name="imu" size="0.02"/>
+      <body name="leg1" pos="0.2 0.18 0" euler="0 0 0.95">
+        <joint name="yaw1" axis="0 0 1" range="-0.6 0.6"/>
+        <joint name="pitch1" axis="0 1 0" range="-0.6 0.6"/>
+        <geom class="link" fromto="0 0 0 0.36 0 -0.44" mass="1.2"/>
+        <body name="lower1" pos="0.36 0 -0.44">
+          <joint name="knee1" axis="0 1 0" range="-0.6 0.6"/>
+          <geom class="link" fromto="0 0 0 0.17 0 -0.35" mass="0.9"/>
+          <geom name="foot1" class="foot" pos="0.17 0 -0.35"/>
+          <site name="sole1" class="foot" pos="0.17 0 -0.35"/>
+        </body>
+      </body>
+      <body name="leg2" pos="0.2 -0.18 0" euler="0 0 -0.95">
+        <joint name="yaw2" axis="0 0 1" range="-0.6 0.6"/>
+        <joint name="pitch2" axis="0 1 0" range="-0.6 0.6"/>
+        <geom class="link" fromto="0 0 0 0.36 0 -0.44" mass="1.2"/>
+        <body name="lower2" pos="0.36 0 -0.44">
+          <joint name="knee2" axis="0 1 0" range="-0.6 0.6"/>
+          <geom class="link" fromto="0 0 0 0.17 0 -0.35" mass="0.9"/>
+          <geom name="foot2" class="foot" pos="0.17 0 -0.35"/>
+          <site name="sole2" class="foot" pos="0.17 0 -0.35"/>
+        </body>
+      </body>
+      <body name="leg3" pos="0 0.18 0" euler="0 0 1.57">
+        <joint name="pitch3" axis="0 1 0" range="-0.6 0.6"/>
+        <geom class="link" fromto="0 0 0 0.36 0 -0.44" mass="1.2"/>
+        <body name="lower3" pos="0.36 0 -0.44">
+          <joint name="slide3" type="slide" axis="0.29 0 -0.35" range="-0.22 0.22"/>
+          <geom class="link" fromto="0 0 0 0.29 0 -0.35" mass="0.9"/>
+          <geom name="foot3" class="foot" pos="0.29 0 -0.35"/>
+          <site name="sole3" class="foot" pos="0.29 0 -0.35"/>
+        </body>
+      </body>
+      <body name="leg4" pos="0 -0.18 0" euler="0 0 -1.57">
+        <joint name="pitch4" axis="0 1 0" range="-0.6 0.6"/>
+        <geom class="link" fromto="0 0 0 0.36 0 -0.44" mass="1.2"/>
+        <body name="lower4" pos="0.36 0 -0.44">
+          <joint name="slide4" type="slide" axis="0.29 0 -0.35" range="-0.22 0.22"/>
+          <geom class="link" fromto="0 0 0 0.29 0 -0.35" mass="0.9"/>
+          <geom name="foot4" class="foot" pos="0.29 0 -0.35"/>
+          <site name="sole4" class="foot" pos="0.29 0 -0.35"/>
+        </body>
+      </body>
+      <body name="leg5" pos="-0.2 0.18 0" euler="0 0 2.2">
+        <joint name="pitch5" axis="0 1 0" range="-0.6 0.6"/>
+        <geom class="link" fromto="0 0 0 0.36 0 -0.44" mass="1.2"/>
+        <body name="lower5" pos="0.36 0 -0.44">
+          <joint name="slide5" type="slide" axis="0.29 0 -0.35" range="-0.22 0.22"/>
+          <geom class="link" fromto="0 0 0 0.29 0 -0.35" mass="0.9"/>
+          <geom name="foot5" class="foot" pos="0.29 0 -0.35"/>
+          <site name="sole5" class="foot" pos="0.29 0 -0.35"/>
+        </body>
+      </body>
+      <body name="leg6" pos="-0.2 -0.18 0" euler="0 0 -2.2">
+        <joint name="pitch6" axis="0 1 0" range="-0.6 0.6"/>
+        <geom class="link" fromto="0 0 0 0.36 0 -0.44" mass="1.2"/>
+        <body name="lower6" pos="0.36 0 -0.44">
+          <joint name="slide6" type="slide" axis="0.29 0 -0.35" range="-0.22 0.22"/>
+          <geom class="link" fromto="0 0 0 0.29 0 -0.35" mass="0.9"/>
+          <geom name="foot6" class="foot" pos="0.29 0 -0.35"/>
+          <site name="sole6" class="foot" pos="0.29 0 -0.35"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position class="rotary" joint="yaw1"/>
+    <position class="rotary" joint="knee1"/>
+    <position class="rotary" joint="pitch1"/>
+    <position class="rotary" joint="yaw2"/>
+    <position class="rotary" joint="knee2"/>
+    <position class="rotary" joint="pitch2"/>
+    <position class="linear" joint="slide3"/>
+    <position class="rotary" joint="pitch3"/>
+    <position class="linear" joint="slide4"/>
+    <position class="rotary" joint="pitch4"/>
+    <position class="linear" joint="slide5"/>
+    <position class="rotary" joint="pitch5"/>
+    <position class="linear" joint="slide6"/>
+    <position class="rotary" joint="pitch6"/>
+  </actuator>
+  <sensor>
+    <gyro name="pelvis_gyro" site="imu"/>
+    <touch name="touch1" site="sole1"/>
+    <touch name="touch2" site="sole2"/>
+    <touch name="touch3" site="sole3"/>
+    <touch name="touch4" site="sole4"/>
+    <touch name="touch5" site="sole5"/>
+    <touch name="touch6" site="sole6"/>
+  </sensor>
+</mujoco>
