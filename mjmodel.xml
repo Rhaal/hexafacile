@@ -1,0 +1,122 @@
+<mujoco model="pelvic hexapod v0.1">
+  <compiler angle="radian"/>
+
+  <option integrator="implicitfast"/>
+
+  <default>
+    <joint armature="0.02" damping="4"/>
+    <geom friction="0.8"/>
+    <default class="link">
+      <geom size="0.025 0 0" type="capsule" contype="0" conaffinity="0"/>
+    </default>
+    <default class="foot">
+      <geom size="0.04 0 0"/>
+      <site size="0.055 0.005 0.005" rgba="0 0.8 0 0.25"/>
+    </default>
+    <default class="rotary">
+      <general ctrlrange="-0.6 0.6" forcerange="-180 180" biastype="affine" gainprm="850" biasprm="0 -850 -45"/>
+    </default>
+    <default class="linear">
+      <general ctrlrange="-0.22 0.22" forcerange="-600 600" biastype="affine" gainprm="12000" biasprm="0 -12000 -350"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <geom name="floor" size="3 3 0.1" type="plane"/>
+    <body name="pelvis" pos="0 0 0.84">
+      <joint type="free" armature="0" damping="0"/>
+      <geom name="chassis" size="0.23 0.18 0.08" type="box" mass="12"/>
+      <geom name="payload" size="0.17 0.14 0.15" pos="0 0 0.24" type="box" mass="30"/>
+      <site name="imu" size="0.02"/>
+      <body name="leg1" pos="0.2 0.18 0" quat="0.889293 0 0 0.457338">
+        <joint name="yaw1" range="-0.6 0.6"/>
+        <joint name="pitch1" range="-0.6 0.6" axis="0 1 0"/>
+        <geom class="link" size="0.025 0.284253" pos="0.18 0 -0.22" quat="0.941795 0 -0.336186 0" mass="1.2"/>
+        <body name="lower1" pos="0.36 0 -0.44">
+          <joint name="knee1" range="-0.6 0.6" axis="0 1 0"/>
+          <geom class="link" size="0.025 0.194551" pos="0.085 0 -0.175" quat="0.974553 0 -0.224156 0" mass="0.9"/>
+          <geom name="foot1" class="foot" pos="0.17 0 -0.35" mass="0.2"/>
+          <site name="sole1" class="foot" pos="0.17 0 -0.35"/>
+        </body>
+      </body>
+      <body name="leg2" pos="0.2 -0.18 0" quat="0.889293 0 0 -0.457338">
+        <joint name="yaw2" range="-0.6 0.6"/>
+        <joint name="pitch2" range="-0.6 0.6" axis="0 1 0"/>
+        <geom class="link" size="0.025 0.284253" pos="0.18 0 -0.22" quat="0.941795 0 -0.336186 0" mass="1.2"/>
+        <body name="lower2" pos="0.36 0 -0.44">
+          <joint name="knee2" range="-0.6 0.6" axis="0 1 0"/>
+          <geom class="link" size="0.025 0.194551" pos="0.085 0 -0.175" quat="0.974553 0 -0.224156 0" mass="0.9"/>
+          <geom name="foot2" class="foot" pos="0.17 0 -0.35" mass="0.2"/>
+          <site name="sole2" class="foot" pos="0.17 0 -0.35"/>
+        </body>
+      </body>
+      <body name="leg3" pos="0 0.18 0" quat="0.707388 0 0 0.706825">
+        <joint name="pitch3" range="-0.6 0.6" axis="0 1 0"/>
+        <geom class="link" size="0.025 0.284253" pos="0.18 0 -0.22" quat="0.941795 0 -0.336186 0" mass="1.2"/>
+        <body name="lower3" pos="0.36 0 -0.44">
+          <joint name="slide3" type="slide" range="-0.22 0.22" axis="0.638018 0 -0.770022"/>
+          <geom class="link" size="0.025 0.227266" pos="0.145 0 -0.175" quat="0.94075 0 -0.339101 0" mass="0.9"/>
+          <geom name="foot3" class="foot" pos="0.29 0 -0.35" mass="0.2"/>
+          <site name="sole3" class="foot" pos="0.29 0 -0.35"/>
+        </body>
+      </body>
+      <body name="leg4" pos="0 -0.18 0" quat="0.707388 0 0 -0.706825">
+        <joint name="pitch4" range="-0.6 0.6" axis="0 1 0"/>
+        <geom class="link" size="0.025 0.284253" pos="0.18 0 -0.22" quat="0.941795 0 -0.336186 0" mass="1.2"/>
+        <body name="lower4" pos="0.36 0 -0.44">
+          <joint name="slide4" type="slide" range="-0.22 0.22" axis="0.638018 0 -0.770022"/>
+          <geom class="link" size="0.025 0.227266" pos="0.145 0 -0.175" quat="0.94075 0 -0.339101 0" mass="0.9"/>
+          <geom name="foot4" class="foot" pos="0.29 0 -0.35" mass="0.2"/>
+          <site name="sole4" class="foot" pos="0.29 0 -0.35"/>
+        </body>
+      </body>
+      <body name="leg5" pos="-0.2 0.18 0" quat="0.453596 0 0 0.891207">
+        <joint name="pitch5" range="-0.6 0.6" axis="0 1 0"/>
+        <geom class="link" size="0.025 0.284253" pos="0.18 0 -0.22" quat="0.941795 0 -0.336186 0" mass="1.2"/>
+        <body name="lower5" pos="0.36 0 -0.44">
+          <joint name="slide5" type="slide" range="-0.22 0.22" axis="0.638018 0 -0.770022"/>
+          <geom class="link" size="0.025 0.227266" pos="0.145 0 -0.175" quat="0.94075 0 -0.339101 0" mass="0.9"/>
+          <geom name="foot5" class="foot" pos="0.29 0 -0.35" mass="0.2"/>
+          <site name="sole5" class="foot" pos="0.29 0 -0.35"/>
+        </body>
+      </body>
+      <body name="leg6" pos="-0.2 -0.18 0" quat="0.453596 0 0 -0.891207">
+        <joint name="pitch6" range="-0.6 0.6" axis="0 1 0"/>
+        <geom class="link" size="0.025 0.284253" pos="0.18 0 -0.22" quat="0.941795 0 -0.336186 0" mass="1.2"/>
+        <body name="lower6" pos="0.36 0 -0.44">
+          <joint name="slide6" type="slide" range="-0.22 0.22" axis="0.638018 0 -0.770022"/>
+          <geom class="link" size="0.025 0.227266" pos="0.145 0 -0.175" quat="0.94075 0 -0.339101 0" mass="0.9"/>
+          <geom name="foot6" class="foot" pos="0.29 0 -0.35" mass="0.2"/>
+          <site name="sole6" class="foot" pos="0.29 0 -0.35"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <general class="rotary" joint="yaw1"/>
+    <general class="rotary" joint="knee1"/>
+    <general class="rotary" joint="pitch1"/>
+    <general class="rotary" joint="yaw2"/>
+    <general class="rotary" joint="knee2"/>
+    <general class="rotary" joint="pitch2"/>
+    <general class="linear" joint="slide3"/>
+    <general class="rotary" joint="pitch3"/>
+    <general class="linear" joint="slide4"/>
+    <general class="rotary" joint="pitch4"/>
+    <general class="linear" joint="slide5"/>
+    <general class="rotary" joint="pitch5"/>
+    <general class="linear" joint="slide6"/>
+    <general class="rotary" joint="pitch6"/>
+  </actuator>
+
+  <sensor>
+    <gyro site="imu" name="pelvis_gyro"/>
+    <touch site="sole1" name="touch1"/>
+    <touch site="sole2" name="touch2"/>
+    <touch site="sole3" name="touch3"/>
+    <touch site="sole4" name="touch4"/>
+    <touch site="sole5" name="touch5"/>
+    <touch site="sole6" name="touch6"/>
+  </sensor>
+</mujoco>
