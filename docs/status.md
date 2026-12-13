@@ -136,13 +136,50 @@ anchors, so this reset is blocked while making forward progress. This
 result leaves open multi-step replants at tilted poses and level resets
 at a different heading.
 
+## Swing and replant screen
+
+Run `python -m exoskeleton.check_replant`. The all-six-anchor variant of
+the stance trace matched through 50 mm. The tested solver first missed
+the foot tolerance at 55 mm. The swing analysis lowers the entire
+configuration by the nominal 10 mm ground gap so the spherical feet
+start tangent to the floor.
+
+At the 50 mm pose, each RP leg matched a separate 21-sample swing arc
+with 30 mm peak sole clearance and 20 mm of touchdown motion along
+the intersection of its tilted leg plane and the ground-parallel
+foot-center plane. The other five centers stayed fixed.
+
+| RP leg | Forward touchdown displacement (mm) | Minimum sampled static margin (m) |
+| ---: | ---: | ---: |
+| 3 | 0.02 | 0.458 |
+| 4 | 0.02 | 0.458 |
+| 5 | 11.79 | 0.320 |
+| 6 | 11.74 | 0.363 |
+
+For a four-RP replant sequence at a single frozen tilted pelvis pose,
+every new RP anchor must lie in both its tilted and reset leg planes
+at ground contact. We intersected these planes for 10 sampled tilted
+poses and four level forward advances (10, 25, 50 and 100 mm) at
+nominal heading, lateral position and ground-adjusted height. None of
+the 40 candidates had joint-limited endpoints at both poses. Even the
+best candidate required at least one foot to move 4.55 km from its
+original anchor. This distance comes from intersecting nearly parallel
+plane traces and is far beyond the model's dimensions. Reordering steps
+at the same frozen pelvis pose cannot change those candidate anchors.
+
+These are kinematic samples with a 30 kg rigid payload. Floor clearance
+applies to the spherical swing foot. Continuous motion, link clearance,
+force feasibility and contact dynamics remain unverified.
+`python -m pytest -q` passed all 33 tests.
+
 ## Next steps
 
-Check swing clearance and touchdown reach while the pelvis is pitched.
-Search for successive RP replants that permit a level reset at the
-original heading or evaluate a different-heading reset. Verify continuous
-paths, collision envelopes, friction, actuator feasibility and slip
-before calling a sequence a gait. Build a passive articulated dummy and
+Allow the pelvis pose to change between successive RP replants and
+search for a reset with a modest heading change. Compare required
+workspace and stability against adding passive reorientation or another
+DOF if these constraints remain binding. Verify continuous paths,
+collision envelopes, friction, actuator feasibility and slip before
+calling a sequence a gait. Build a passive articulated dummy and
 explicitly model hardware load retention before assessing collapse or
 power loss. Defer RL, musculoskeletal integration and CAD pending
 mechanical verification.

@@ -25,6 +25,7 @@ that split out venv need the matching Python venv package for standard setup.
 python -m exoskeleton.compare_stances
 python -m exoskeleton.check_stance --forward-m 0.01
 python -m exoskeleton.trace_stance
+python -m exoskeleton.check_replant
 python -m exoskeleton.simulate
 python -m exoskeleton.simulate --payload-kg 75
 python -m mujoco.viewer --mjcf=exoskeleton/hexapod.xml
@@ -39,5 +40,7 @@ positions after a forward chassis displacement at fixed height and attitude.
 It also reports local coupled pelvis motion allowed by the stance Jacobian.
 The stance trace scans 100 mm of forward pelvis motion with five fixed
 foot centers and checks level recovery at the original heading.
+The replant check samples RP swing arcs and screens touchdown points
+shared by tilted and level pelvis poses.
 
 See [architecture review](docs/architecture.md) and [implementation status](docs/status.md).
