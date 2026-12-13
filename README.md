@@ -23,6 +23,7 @@ that split out venv need the matching Python venv package for standard setup.
 
 ```sh
 python -m exoskeleton.compare_stances
+python -m exoskeleton.check_stance --forward-m 0.01
 python -m exoskeleton.simulate
 python -m exoskeleton.simulate --payload-kg 75
 python -m mujoco.viewer --mjcf=exoskeleton/hexapod.xml
@@ -32,5 +33,7 @@ The viewer opens the default 30 kg MJCF and requires a graphical display.
 The headless simulation applies fixed zero joint-position targets and prints
 final normal loads, static support margin and actuator utilization.
 The stance comparison uses ideal point contacts in independent geometric layouts.
+The stance check tests whether fixed foot centers can match their initial
+positions after a forward chassis displacement at fixed height and attitude.
 
 See [architecture review](docs/architecture.md) and [implementation status](docs/status.md).

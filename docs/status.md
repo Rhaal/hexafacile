@@ -64,10 +64,32 @@ respectively. These layouts model geometry independently of the MJCF.
 Gait, disturbance recovery, mechanical retention and human loading
 remain unverified.
 
+## Planted-foot feasibility
+
+Run `python -m exoskeleton.check_stance --forward-m 0.01`.
+The starting configuration is the MJCF nominal pose, with idealized fixed
+foot centers and no dynamics. The pelvis moves 10 mm along world +x
+at fixed height, lateral position and orientation. Each limb gets a
+bounded endpoint inverse-kinematics solve using its MJCF joint limits.
+The position matching tolerance is 1 µm.
+
+Each RP limb's plane translates with the pelvis. The absolute projection
+of the chassis displacement onto that plane's unit normal is an exact
+lower bound on the foot-center error at any allowable joint configuration.
+At 10 mm it is 10.000 mm for legs 3/4 and 8.085 mm for legs 5/6.
+The IK residuals match those bounds within tolerance. Both anterior
+limbs match their targets. All six swing choices leave at least three
+blocking RP limbs planted. With zero translation all six endpoints match.
+The test suite includes these cases and invalid displacement inputs.
+`python -m pytest -q` passed all 17 tests.
+
 ## Next steps
 
-Analyze the fixed-contact stance Jacobian and check reachability across
-planned single-foot swing and chassis displacement. Evaluate friction,
+Analyze coupled pelvis motions with the fixed-contact stance Jacobian
+before modifying the joint topology. If such motions can yield forward
+progress, check finite paths, swing-foot placement and joint travel.
+Otherwise compare passive reorientation, rolling and added mobility.
+Evaluate friction,
 actuator feasibility and slip throughout candidate motions. Model
 collision envelopes before evaluating doors or the forward sector.
 Build a passive articulated dummy and explicitly model hardware load
