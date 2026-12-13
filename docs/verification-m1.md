@@ -1,0 +1,34 @@
+# M1 verification protocol — proposed engineering gates
+
+Scope: rigid dummy payload, level indoor floor, six robotic feet only. No human model or medical validation. Except SYS-07 (0.10 m nominal geometric margin), the numeric limits below are newly proposed research screens, not validated hardware limits. Review before running comparative experiments; version amendments and retain earlier results.
+
+## Reference and matrix
+
+Preserve the 14-actuator fixed-plane MJCF as A. B = passive torsion spring/damper yaw; C = switchable/lockable yaw (model transition, retention and release forces, not magical teleportation); D = powered yaw (18 actuators). Start D as benchmark, then compare A/B/C under identical documented geometry, mass/inertia, loads and numerical settings where possible; report differences. Free yaw is an additional negative control. Use the existing 30 kg, 25 mm, 5–6–3–4 sampled trial as initial benchmark; this is a partial sequence, not a cycle. Model a full six-leg periodic gait separately.
+
+Nominal initial test: 30 kg rigid payload, friction 0.8, dt=2 ms, proposed 2 s/swing. Settled state obtained dynamically. Repeat with dt=1 ms and 0.5 ms. Sensitivity matrix after nominal pass: payload 0/30/75 kg, friction 0.4/0.8, standard and narrow stances (record actual dimensions). One-leg-at-a-time transitions; no biological contact. Report infeasibility and all failed attempts; no obligation that all variants pass. Declare the candidate operating envelope; nominal pass alone does not close M1.
+
+## Quantitative screens
+
+| ID | Metric | Proposed pass condition / method |
+|---|---|---|
+| G01 | Dynamics integrity | Forward integration only after initialization; no qpos/qvel resets, hidden pelvis forces or ideal imposed trajectories. Zero NaN/Inf, solver warnings or unexpected termination; log applied controls and any explicit external loads. |
+| G02 | Contact schedule | At least five eligible robotic contacts during commanded swing; require normal force >= max(1 N, 0.005 × total modeled weight) for each credited foot and persistence >= 20 ms before re-crediting touchdown. Planned unloading requires other five already eligible; ground-truth diagnostic only. Report force and contact history each step. |
+| G03 | Static margin | >= 0.100 m at every integration step during nominal operation, from combined CoM projection and convex hull of eligible actual ground contact locations; invalid/degenerate hull fails. Record worst value/time and support set. Not a dynamic safety guarantee. |
+| G04 | Slip / anchor drift | Per stance interval, accumulated tangential slip <= 5 mm and maximum horizontal foot-center excursion <= 5 mm relative to touchdown (report both; spherical feet can roll without contact slip). Integrate relative contact-point tangential velocity; handle contact changes explicitly, no cancellation. |
+| G05 | Swing | No unplanned swing-floor contact in airborne portion; sole clearance >= 20 mm at mid-swing for nominal 30 mm target; verify actual touchdown and load transfer before next swing. |
+| G06 | Partial advance | For 25 mm commanded advance, final settled x displacement 20–30 mm; lateral displacement <= 5 mm; roll/pitch/yaw error each <= 2° relative to declared terminal pose; height error <= 10 mm; final base linear speed <= 0.01 m/s and angular speed <= 0.02 rad/s. No claim of periodic gait. |
+| G07 | Limits | No joint range, actuator force/torque, command or modeled speed-limit violation. Log peak/RMS effort and utilization; provisional nominal effort <= 80% of modeled continuous limits, if defined. Missing physical continuous limits mean hardware sizing remains unverified; use and label numerical limits for comparison. |
+| G08 | Collision | Enable documented collision envelopes for links/chassis and feet; zero prohibited contacts; positive non-contact clearance throughout trajectory (proposed >= 5 mm for designated non-contact body pairs; exclude intended joints/contact pairs explicitly). Check at every step and refine or bound inter-step clearance. Dummy geometry is not patient clearance. |
+| G09 | Repeatability | Full six-leg cycle returns to comparable relative stance, nominal target 25 mm/cycle; >= 10 consecutive cycles, each advance 20–30 mm, total lateral drift <= 10 mm, terminal relative foot layout error <= 10 mm per foot and attitude error <= 2° each cycle. No state resets. All G01–G05/G07–G08 apply throughout. |
+| G10 | Convergence | Repeat nominal run with dt=1 ms and 0.5 ms; all pass/fail results unchanged; final x difference <= 2 mm and min margin difference <= 5 mm between the two refined runs; report contact peak force sensitivity separately (no assertion of physical convergence). |
+| G11 | Narrow geometry | Declare target passage width, foot and chassis swept envelope and assumed person envelope; all eligible support phases meet G03; report geometric clearance on both sides. No universal passage width claimed until anthropometry established. |
+| G12 | Reproducibility | Headless test and scenario entry points, model/config hash, commit, seed, versions, timestep, solver settings, raw trace and machine-readable summary. Repeat deterministic case twice; numeric differences within G10 tolerances; disclose nondeterminism. |
+
+Normal force threshold and persistence are provisional eligibility rules, not calibrated sensors. Test sensitivity to these thresholds; if contact loses eligibility the margin must be recomputed immediately. For intended rolling architectures define a separate rolling-contact protocol prospectively rather than silently relaxing G04. For dynamic force feasibility log all contact forces, friction utilization, actuator effort and actual motion; where inverse/static balance is used report residuals and assumptions separately. Contact force spikes and saturation must not be hidden by averaging.
+
+## Evidence and gate decision
+
+Per variant report table of G01–G12 PASS/FAIL/NOT RUN/NOT APPLICABLE (with justification), scenario/config/commit, first failure timestamp and worst metrics; retain raw data or a reproducible generation command. Include yaw angle, torque, angular speed and energy, peak/RMS actuator effort, all contact forces, realized base motion and collision masks. Distinguish kinematic prescribed coordinates, static feasibility and realized dynamic outcomes. Use the 0.1217 Nm sampled static yaw cap only as a model-specific lower bound, never as motor or spring sizing. Peak yaw angle and torque need not coincide.
+
+M1 exits only after a reviewed candidate demonstrates full repeatability, clearance and declared sensitivity envelope with the gates above, and an ADR explains the chosen topology. A failed variant is an informative result, not a reason to weaken gates retroactively. A passing simulated candidate is not a medical device or evidence of safe human suspension.
