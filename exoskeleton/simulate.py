@@ -10,7 +10,7 @@ import numpy as np
 from .geometry import static_margin
 
 
-def load_model(payload_kg=30.0):
+def reference_xml(payload_kg=30.0):
     if not np.isfinite(payload_kg) or payload_kg < 0:
         raise ValueError("payload mass must be finite and nonnegative")
     root = ET.parse(Path(__file__).with_name("hexapod.xml")).getroot()
@@ -20,7 +20,11 @@ def load_model(payload_kg=30.0):
         pelvis.remove(payload)
     else:
         payload.set("mass", str(payload_kg))
-    return mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
+    return root
+
+
+def load_model(payload_kg=30.0):
+    return mujoco.MjModel.from_xml_string(ET.tostring(reference_xml(payload_kg), encoding="unicode"))
 
 
 def support_diagnostics(model, data):

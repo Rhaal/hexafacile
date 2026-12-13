@@ -1,8 +1,6 @@
 """Search sampled single-foot replants with a moving pelvis and a level finish."""
 
 from itertools import permutations
-from pathlib import Path
-import xml.etree.ElementTree as ET
 
 import mujoco
 import numpy as np
@@ -12,6 +10,7 @@ from scipy.spatial.transform import Rotation
 
 from .check_stance import TOLERANCE_M
 from .geometry import static_margin
+from .m1_models import load_variant
 from .simulate import load_model
 
 ADVANCE_M = 0.025
@@ -109,12 +108,7 @@ def search_sequence(model, order, yaw_deg, advance_m=ADVANCE_M, *,
 
 def yaw_trial_model():
     """Add unactuated mount yaw coordinates to a temporary kinematic model."""
-    root = ET.parse(Path(__file__).with_name("hexapod.xml")).getroot()
-    for leg in range(3, 7):
-        mount = root.find(f".//body[@name='leg{leg}']")
-        mount.insert(0, ET.Element("joint", name=f"trial_yaw{leg}", axis="0 0 1",
-                                  range="-0.35 0.35"))
-    return mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
+    return load_variant("free")
 
 
 def main():
