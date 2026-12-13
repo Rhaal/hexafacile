@@ -102,14 +102,47 @@ choices block forward velocity in the level check. Tests reconstruct
 limb rates and verify zero stance-foot velocity for each witness.
 `python -m pytest -q` passed all 23 tests.
 
+## Sampled finite stance motion
+
+Run `python -m exoskeleton.trace_stance`. For each omitted leg, the
+trace fixes the other five foot centers at their nominal world positions
+and solves for pelvis pose and bounded joint positions at 5 mm intervals
+from 0 to 100 mm. Each solve starts at the preceding solution with a
+forward pitch increment based on nominal foot-center height. Results use
+the 30 kg rigid payload for the combined CoM and a 1 µm position tolerance.
+
+| Omitted leg | Advance (mm) | Final pitch (deg) | Minimum sampled static margin (m) |
+| ---: | ---: | ---: | ---: |
+| 1 | 100 | 7.688 | 0.138 |
+| 2 | 100 | 7.695 | 0.128 |
+| 3 | 100 | 6.563 | 0.408 |
+| 4 | 100 | 6.556 | 0.408 |
+| 5 | 100 | 6.782 | 0.292 |
+| 6 | 100 | 6.777 | 0.292 |
+
+All sampled poses matched within tolerance and joint limits. The scan
+ended at 100 mm by design. The omitted leg has no clearance or placement
+target. The static margins assume the five fixed centers are usable
+contacts. Pose interpolation, collisions and force feasibility remain
+unverified. `python -m pytest -q` passed all 30 tests.
+
+At original heading and level attitude, each original planted RP foot
+requires zero horizontal chassis translation along its plane normal.
+Every pair of RP normals spans the horizontal plane. Thus preserving
+any two original RP anchors prevents retaining forward displacement at
+this reset attitude, even with a change in pelvis height. One replant
+and a subsequent swing can release at most two of the four original RP
+anchors, so this reset is blocked while making forward progress. This
+result leaves open multi-step replants at tilted poses and level resets
+at a different heading.
+
 ## Next steps
 
-Trace a finite fixed-foot path starting along the coupled direction.
-Measure usable forward travel, joint travel and pitch, and check whether
-successive swing placements can recover pelvis attitude and sustain
-progress. Evaluate friction, actuator feasibility and slip throughout
-candidate motions. Model collision envelopes before evaluating doors or
-the forward sector. Build a passive articulated dummy and explicitly
-model hardware load retention before assessing collapse or power loss.
-Defer RL, musculoskeletal integration and CAD pending mechanical
-verification.
+Check swing clearance and touchdown reach while the pelvis is pitched.
+Search for successive RP replants that permit a level reset at the
+original heading or evaluate a different-heading reset. Verify continuous
+paths, collision envelopes, friction, actuator feasibility and slip
+before calling a sequence a gait. Build a passive articulated dummy and
+explicitly model hardware load retention before assessing collapse or
+power loss. Defer RL, musculoskeletal integration and CAD pending
+mechanical verification.
