@@ -262,3 +262,12 @@ three protocol timesteps and failed slip, swing clearance and terminal
 height. Primitive collision checks passed on that attempted motion.
 See the [versioned M1 report](m1-powered-yaw.md) for reproduction,
 negative results and the next control experiment. M1 remains open.
+
+## Issue #5 load-aware benchmark
+
+Load-aware standing held the powered D benchmark within 0.060 mm
+of the intended height. All six independent lifts and the
+collision-enabled 25 mm partial advance passed applicable gates,
+including the payload/friction/narrow-stance matrix. Full-cycle
+repeatability G09 remains open. See the [control report](m1-load-aware-control.md)
+for raw-trace commands, model limits and results.
