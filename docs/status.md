@@ -172,14 +172,49 @@ applies to the spherical swing foot. Continuous motion, link clearance,
 force feasibility and contact dynamics remain unverified.
 `python -m pytest -q` passed all 33 tests.
 
+## Moving-pelvis replant search
+
+Run `python -m exoskeleton.search_replants`. The search starts with the
+nominal configuration lowered until the spherical feet are tangent to
+the floor. It tests the 12 posterior-first orders that replant each RP
+foot once and a level finish 25 mm forward at 0°, +5° and −5° yaw.
+The final lateral position and height equal the start. In each phase,
+the optimizer holds the five stance centers at their phase-start
+positions and prescribes the swing height at 25%, 50%, 75% and 100% of
+the phase, including 30 mm of clearance at mid-swing and touchdown at
+the end. Horizontal touchdown locations are free. The same 30 kg
+rigid payload is used for geometric margins.
+
+Joint ranges come from the MJCF. Pelvis displacement bounds in x, y
+and z are [−0.05, 0.12], [−0.10, 0.10] and [−0.08, 0.08] m,
+respectively. Rotation-vector components are bounded to ±0.20 rad.
+The deterministic local solver uses one seed and up to 100 function
+evaluations per candidate. A sampled pass requires no more than 1 µm
+worst stance-center or swing-height error and at least 0.10 m sampled
+geometric margin. The zero-travel control (5–6–3–4) passed.
+
+| Final yaw | Baseline passes | Lowest worst foot error (mm) | Order |
+| ---: | ---: | ---: | --- |
+| 0° | 0/12 | 3.627 | 5–3–6–4 |
+| +5° | 0/12 | 8.643 | 5–3–6–4 |
+| −5° | 0/12 | 8.643 | 6–4–5–3 |
+
+A temporary comparison model added one unactuated ±0.35 rad yaw
+coordinate to each RP mount, leaving the baseline MJCF and its
+actuators unchanged. With order 5–6–3–4 and final yaw 0°, the trial
+matched the sampled 25 mm advance with a 0.292 m minimum geometric
+margin and 1.14° peak mount yaw. Its worst foot error was below 1 µm.
+The optimizer prescribes those yaw coordinates kinematically.
+Whether passive joints can realize or restrain that motion under
+load is open. All 35 tests passed.
+
 ## Next steps
 
-Allow the pelvis pose to change between successive RP replants and
-search for a reset with a modest heading change. Compare required
-workspace and stability against adding passive reorientation or another
-DOF if these constraints remain binding. Verify continuous paths,
-collision envelopes, friction, actuator feasibility and slip before
-calling a sequence a gait. Build a passive articulated dummy and
-explicitly model hardware load retention before assessing collapse or
-power loss. Defer RL, musculoskeletal integration and CAD pending
-mechanical verification.
+Refine the yaw-trial candidate between samples and check joint rates,
+collision clearance and quasi-static force feasibility. Compare
+actuated yaw, passive yaw with retainable contact, and alternatives
+before changing the baseline topology. The local baseline search
+leaves other seeds, replant orders, travel distances and longer
+sequences open. Build a passive articulated dummy and model hardware
+load retention before assessing collapse or power loss. Defer RL,
+musculoskeletal integration and CAD pending mechanical verification.
