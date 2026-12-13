@@ -19,7 +19,8 @@ LIFT_M = 0.030
 SAMPLES_PER_SWING = 4
 
 
-def search_sequence(model, order, yaw_deg, advance_m=ADVANCE_M):
+def search_sequence(model, order, yaw_deg, advance_m=ADVANCE_M, *,
+                    samples_per_swing=SAMPLES_PER_SWING, initial_poses=None):
     """Return pose samples, worst foot error, and minimum sampled margin.
 
     The residual and margin are measured on the returned iterate, including
@@ -32,14 +33,23 @@ def search_sequence(model, order, yaw_deg, advance_m=ADVANCE_M):
     base = model.qpos0[:3].copy()
     base[2] -= data.geom_xpos[feet[0], 2] - floor_z
 
-    swings = np.repeat(np.array(order) - 1, SAMPLES_PER_SWING)
-    fractions = np.tile(np.arange(1, SAMPLES_PER_SWING + 1) / SAMPLES_PER_SWING, len(order))
+    swings = np.repeat(np.array(order) - 1, samples_per_swing)
+    fractions = np.tile(np.arange(1, samples_per_swing + 1) / samples_per_swing, len(order))
     count = len(swings)
     width = model.nv
     seed = np.zeros((count, width))
     seed[:, 0] = advance_m * np.arange(1, count + 1) / count
     seed[:, 4] = seed[:, 0] / 0.79
     seed[:, 5] = np.deg2rad(yaw_deg) * np.arange(1, count + 1) / count
+    if initial_poses is not None:
+        times = np.linspace(0, 1, len(initial_poses))
+        initial = np.column_stack((
+            initial_poses[:, :3] - base,
+            Rotation.from_quat(initial_poses[:, 3:7], scalar_first=True).as_rotvec(),
+            initial_poses[:, 7:],
+        ))
+        for column in range(width):
+            seed[:, column] = np.interp(np.arange(1, count + 1) / count, times, initial[:, column])
     seed[-1, :6] = [advance_m, 0, 0, 0, 0, np.deg2rad(yaw_deg)]
     lower = np.tile(np.r_[[-0.05, -0.10, -0.08], [-0.20] * 3, model.jnt_range[1:, 0]], (count, 1))
     upper = np.tile(np.r_[[0.12, 0.10, 0.08], [0.20] * 3, model.jnt_range[1:, 1]], (count, 1))
@@ -67,7 +77,7 @@ def search_sequence(model, order, yaw_deg, advance_m=ADVANCE_M):
         errors = []
         margins = []
         for step, (swing, fraction) in enumerate(zip(swings, fractions), start=1):
-            start = (step - 1) // SAMPLES_PER_SWING * SAMPLES_PER_SWING
+            start = (step - 1) // samples_per_swing * samples_per_swing
             stance = np.arange(6) != swing
             fixed = positions[step, stance] - positions[start, stance]
             height = positions[step, swing, 2] - floor_z - LIFT_M * np.sin(np.pi * fraction)
@@ -84,7 +94,7 @@ def search_sequence(model, order, yaw_deg, advance_m=ADVANCE_M):
     for index in range(count):
         rows = slice(index * 16, (index + 1) * 16)
         pattern[rows, index * width:(index + 1) * width] = True
-        start = index // SAMPLES_PER_SWING * SAMPLES_PER_SWING
+        start = index // samples_per_swing * samples_per_swing
         if start:
             pattern[rows, (start - 1) * width:start * width] = True
 

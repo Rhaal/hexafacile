@@ -208,13 +208,48 @@ The optimizer prescribes those yaw coordinates kinematically.
 Whether passive joints can realize or restrain that motion under
 load is open. All 35 tests passed.
 
-## Next steps
+## Refined yaw trial and static force screen
 
-Refine the yaw-trial candidate between samples and check joint rates,
-collision clearance and quasi-static force feasibility. Compare
-actuated yaw, passive yaw with retainable contact, and alternatives
-before changing the baseline topology. The local baseline search
-leaves other seeds, replant orders, travel distances and longer
-sequences open. Build a passive articulated dummy and model hardware
-load retention before assessing collapse or power loss. Defer RL,
-musculoskeletal integration and CAD pending mechanical verification.
+Run `python -m exoskeleton.check_yaw_trial`. The previous 5–6–3–4
+candidate seeds a new solve with 16 samples per swing, for 65 poses
+including the initial pose. All solved poses match within 1 µm and
+the minimum geometric margin is 0.292 m. Plain joint and quaternion
+interpolation between solved poses gives up to 20.60 µm stance drift
+at the checked midpoints, exceeding the matching tolerance. At an
+illustrative 2 s per swing, the largest sample-to-sample joint rates
+are 0.2121 rad/s and 0.0237 m/s. These are secant rates. Hardware speed
+limits and continuous peak rates have yet to be established.
+
+At each pose, the static check balances gravity with five unilateral
+point contacts at floor level and joint effort. Shared phase boundaries
+are checked under both support sets, giving 68 cases. Contact force
+uses an inscribed eight-ray Coulomb cone (µ = 0.8), with no contact
+moments. Existing joint effort remains within the position servos'
+static command and force limits. The linear program minimizes the
+common absolute torque cap across the four trial yaw joints. Free
+yaw works in 2 of 68 cases at the 1 µNm numerical threshold. All 68
+cases are feasible with yaw effort, and the largest required cap is
+0.1217 Nm. This is a lower bound for that sampled static model, without
+inertia, speed-dependent limits, or a hardware sizing allowance.
+
+MuJoCo reported zero unexpected collisions at the solved samples for
+the enabled geoms. Limb link collisions are disabled in the source
+model. Continuous collision clearance and verified contact remain open.
+The baseline topology remains unchanged. All 36 tests passed.
+
+## Roadmap
+
+| Stage | Status |
+| --- | --- |
+| Simulation baseline | Complete. Fixed-pose dummy loads, geometry, viewer command and headless tests are in place. |
+| Planted-foot feasibility | Initial investigation complete. Pure forward translation is blocked with baseline RP stance; pitched finite samples are possible. |
+| First wave gait | In progress. No sampled level-reset candidate passed in the bounded baseline search. The experimental yaw model produced a sampled sequence and passed the static screen with yaw effort. |
+| Collapse and power loss | Pending mechanical feasibility. Passive dummy, harness and independent retention remain future work. |
+
+Next, construct a contact-constrained trajectory and test a yaw-capable
+control or retention policy in MuJoCo dynamics. Check stance slip,
+realized swing clearance, contact transitions, forces and joint effort.
+Add limb collision envelopes before claiming clearance. Compare these
+results against reorientation alternatives before changing the baseline
+topology. Defer RL, musculoskeletal integration and CAD pending
+mechanical verification.

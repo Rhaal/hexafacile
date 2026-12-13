@@ -27,6 +27,7 @@ python -m exoskeleton.check_stance --forward-m 0.01
 python -m exoskeleton.trace_stance
 python -m exoskeleton.check_replant
 python -m exoskeleton.search_replants
+python -m exoskeleton.check_yaw_trial
 python -m exoskeleton.simulate
 python -m exoskeleton.simulate --payload-kg 75
 python -m mujoco.viewer --mjcf=exoskeleton/hexapod.xml
@@ -46,5 +47,7 @@ shared by tilted and level pelvis poses.
 The moving-pelvis search tests posterior-first RP orders ending in a
 level pose at the original or a changed heading.
 It also runs an in-memory kinematic comparison with yaw at the RP mounts.
+The yaw trial check refines the candidate and screens sample-by-sample
+contact equilibrium, existing actuator limits and required mount yaw torque.
 
 See [architecture review](docs/architecture.md) and [implementation status](docs/status.md).
