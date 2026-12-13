@@ -253,3 +253,12 @@ Add limb collision envelopes before claiming clearance. Compare these
 results against reorientation alternatives before changing the baseline
 topology. Defer RL, musculoskeletal integration and CAD pending
 mechanical verification.
+
+## M1 forward dynamics checkpoint
+
+The M1 branch implements variants A/B/C/D and free yaw, preserving the
+original reference XML. The first powered D replay completed at all
+three protocol timesteps and failed slip, swing clearance and terminal
+height. Primitive collision checks passed on that attempted motion.
+See the [versioned M1 report](m1-powered-yaw.md) for reproduction,
+negative results and the next control experiment. M1 remains open.
