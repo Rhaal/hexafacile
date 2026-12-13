@@ -34,6 +34,34 @@ def benchmark_targets():
     return refined
 
 
+def contact_sample(model, data, feet, floor):
+    """Measure actual foot-floor forces and contact-point slip for verification."""
+    normal = np.zeros(6)
+    tangential_speed = np.zeros(6)
+    contact_xy = np.full((6, 2), np.nan)
+    forces = np.zeros((6, 3))
+    touching = np.zeros(6, dtype=bool)
+    prohibited = 0
+    for index, contact in enumerate(data.contact):
+        first, second = map(int, contact.geom)
+        other = second if first == floor else first if second == floor else None
+        if other not in feet:
+            prohibited += 1
+            continue
+        leg = feet.index(other)
+        touching[leg] = True
+        wrench = np.zeros(6)
+        mujoco.mj_contactForce(model, data, index, wrench)
+        normal[leg] += wrench[0]
+        forces[leg] += contact.frame.reshape(3, 3).T @ wrench[:3] * (1 if first == floor else -1)
+        if wrench[0] > 0:
+            contact_xy[leg] = contact.pos[:2]
+            jac = np.zeros((3, model.nv))
+            mujoco.mj_jac(model, data, jac, None, contact.pos, model.geom_bodyid[other])
+            tangential_speed[leg] = max(tangential_speed[leg], np.linalg.norm((jac @ data.qvel)[:2]))
+    return normal, forces, tangential_speed, contact_xy, touching, prohibited
+
+
 def replay(targets, dt, envelopes=False):
     """Initialize once and return the complete per-step trace of a D replay."""
     xml = variant_xml("D", timestep=dt, envelopes=envelopes)
@@ -65,29 +93,8 @@ def replay(targets, dt, envelopes=False):
             warnings = [i for i, warning in enumerate(data.warning) if warning.number]
             abort = f"solver warning or nonfinite state at t={data.time:.9g}s, warnings={warnings}"
             return False
-        normal = np.zeros(6)
-        tangential_speed = np.zeros(6)
-        contact_xy = np.full((6, 2), np.nan)
-        forces = np.zeros((6, 3))
-        touching = np.zeros(6, dtype=bool)
-        prohibited = 0
-        for index, contact in enumerate(data.contact):
-            first, second = map(int, contact.geom)
-            other = second if first == floor else first if second == floor else None
-            if other not in feet:
-                prohibited += 1
-                continue
-            leg = feet.index(other)
-            touching[leg] = True
-            wrench = np.zeros(6)
-            mujoco.mj_contactForce(model, data, index, wrench)
-            normal[leg] += wrench[0]
-            forces[leg] += contact.frame.reshape(3, 3).T @ wrench[:3] * (1 if first == floor else -1)
-            if wrench[0] > 0:
-                contact_xy[leg] = contact.pos[:2]
-                jac = np.zeros((3, model.nv))
-                mujoco.mj_jac(model, data, jac, None, contact.pos, model.geom_bodyid[other])
-                tangential_speed[leg] = max(tangential_speed[leg], np.linalg.norm((jac @ data.qvel)[:2]))
+        normal, forces, tangential_speed, contact_xy, touching, prohibited = contact_sample(
+            model, data, feet, floor)
         persistence[:] = np.where(normal >= threshold, persistence + dt, 0)
         eligible = persistence >= 0.020 - 1e-12
         margin = static_margin(contact_xy[eligible], data.subtree_com[pelvis, :2])

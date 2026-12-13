@@ -29,6 +29,7 @@ python -m exoskeleton.check_replant
 python -m exoskeleton.search_replants
 python -m exoskeleton.check_yaw_trial
 python -m exoskeleton.m1_replay --out m1-results
+python -m exoskeleton.m1_controlled --out m1-controlled-results
 python -m exoskeleton.simulate
 python -m exoskeleton.simulate --payload-kg 75
 python -m mujoco.viewer --mjcf=exoskeleton/hexapod.xml
@@ -52,6 +53,8 @@ The yaw trial check refines the candidate and screens sample-by-sample
 contact equilibrium, existing actuator limits and required mount yaw torque.
 The M1 replay writes raw per-step traces and a JSON gate summary to a new
 output directory. See the [M1 experiment report](docs/m1-powered-yaw.md).
+The controlled benchmark runs standing, six individual lifts, and then
+conditioned forward replays and sensitivity cases. See the [control report](docs/m1-load-aware-control.md).
 
 See [architecture review](docs/architecture.md) and [implementation status](docs/status.md).
 
