@@ -1,9 +1,10 @@
-"""Check fixed-foot endpoints for a pure forward pelvis translation."""
+"""Check fixed-foot endpoints and local pelvis mobility."""
 
 import argparse
 
 import mujoco
 import numpy as np
+from scipy.linalg import null_space
 from scipy.optimize import least_squares
 
 from .simulate import load_model
@@ -49,13 +50,43 @@ def foot_errors(model, forward_m):
     return np.array(errors), np.array(plane_bounds)
 
 
+def foot_jacobians(model):
+    """Return one world-frame foot-center Jacobian per leg at the nominal pose."""
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+    jacobians = np.zeros((6, 3, model.nv))
+    for leg, jacobian in enumerate(jacobians, start=1):
+        mujoco.mj_jacGeom(model, data, jacobian, None, model.geom(f"foot{leg}").id)
+    return jacobians
+
+
+def forward_twist(stance_jacobians, level=False):
+    """Return a pelvis velocity with vx=1 m/s, or None if locally blocked."""
+    # The free joint occupies the first six velocity coordinates.
+    # Annihilating the joint columns leaves only motion the limbs cannot cancel.
+    constraints = np.vstack([
+        null_space(jac[:, 6:].T).T @ jac[:, :6] for jac in stance_jacobians
+    ])
+    if level:
+        constraints = np.vstack((constraints, np.eye(6)[[2, 3, 4]]))
+
+    # Use a 1 m characteristic length to compare angular and linear rates.
+    basis = null_space(constraints)
+    direction = basis @ basis[0]
+    if np.linalg.norm(direction) <= 1e-10:
+        return None
+    return direction / direction[0]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--forward-m", type=float, default=0.01)
     args = parser.parse_args()
     if not np.isfinite(args.forward_m) or args.forward_m < 0:
         parser.error("--forward-m must be finite and nonnegative")
-    errors, bounds = foot_errors(load_model(), args.forward_m)
+    model = load_model()
+    errors, bounds = foot_errors(model, args.forward_m)
+    jacobians = foot_jacobians(model)
     print(f"Nominal pose, forward translation {args.forward_m:g} m, "
           f"endpoint tolerance {TOLERANCE_M:g} m")
     print("leg   IK error (mm)   RP plane lower bound (mm)")
@@ -74,6 +105,16 @@ def main():
         else:
             result = "endpoint matches"
         print(f"Swing leg {swing}: {result}")
+
+    print("\nLocal coupled motion at nominal pose, normalized to vx=0.01 m/s")
+    print("Swing    vy (m/s)   vz (m/s)   roll (rad/s)  pitch (rad/s)   yaw (rad/s)  level")
+    for swing in range(1, 7):
+        jac = jacobians[np.arange(1, 7) != swing]
+        twist = forward_twist(jac)
+        level = "blocked" if forward_twist(jac, level=True) is None else "possible"
+        rates = "locally blocked" if twist is None else "".join(
+            f"{0.01 * rate:13.6f}" for rate in twist[1:])
+        print(f"{swing:5} {rates}  {level}")
 
 
 if __name__ == "__main__":

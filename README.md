@@ -35,5 +35,6 @@ final normal loads, static support margin and actuator utilization.
 The stance comparison uses ideal point contacts in independent geometric layouts.
 The stance check tests whether fixed foot centers can match their initial
 positions after a forward chassis displacement at fixed height and attitude.
+It also reports local coupled pelvis motion allowed by the stance Jacobian.
 
 See [architecture review](docs/architecture.md) and [implementation status](docs/status.md).

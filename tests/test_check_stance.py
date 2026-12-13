@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from exoskeleton.check_stance import TOLERANCE_M, foot_errors
+from exoskeleton.check_stance import TOLERANCE_M, foot_errors, foot_jacobians, forward_twist
 from exoskeleton.simulate import load_model
 
 
@@ -23,3 +23,17 @@ def test_nominal_forward_translation():
 def test_invalid_displacement(distance):
     with pytest.raises(ValueError):
         foot_errors(load_model(), distance)
+
+
+@pytest.mark.parametrize("swing", range(6))
+def test_coupled_forward_twist(swing):
+    jacobians = np.delete(foot_jacobians(load_model()), swing, axis=0)
+    twist = forward_twist(jacobians)
+    # At nominal pose the centers are all 0.79 m below the pelvis origin.
+    np.testing.assert_allclose(twist, [1, 0, 0, 0, 1 / 0.79, 0], atol=1e-10)
+    for jacobian in jacobians:
+        base_velocity = jacobian[:, :6] @ twist
+        limb = jacobian[:, 6:]
+        rates = np.linalg.lstsq(limb, -base_velocity, rcond=None)[0]
+        np.testing.assert_allclose(base_velocity + limb @ rates, 0, atol=1e-10)
+    assert forward_twist(jacobians, level=True) is None

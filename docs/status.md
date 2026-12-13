@@ -83,15 +83,33 @@ blocking RP limbs planted. With zero translation all six endpoints match.
 The test suite includes these cases and invalid displacement inputs.
 `python -m pytest -q` passed all 17 tests.
 
+## Local coupled pelvis motion
+
+The same command evaluates MuJoCo foot-center Jacobians at the nominal
+pose. For each stance foot, it projects pelvis-induced velocity onto
+the directions its limb joints cannot cancel. The null space of the
+stacked constraints gives admissible instantaneous pelvis velocities.
+The reported forward witness minimizes the velocity norm using a 1 m
+characteristic length for angular rates, then scales forward speed to
+0.01 m/s. The level check fixes height, roll and pitch and allows lateral
+translation and yaw.
+
+All six swing choices admit a local forward witness with +0.012658 rad/s
+pitch about +y and zero lateral, vertical, roll and yaw rates to numerical
+precision. The pitch cancels the 0.01 m/s forward center velocity at the
+nominal foot-center height, 0.79 m below the pelvis origin. All six
+choices block forward velocity in the level check. Tests reconstruct
+limb rates and verify zero stance-foot velocity for each witness.
+`python -m pytest -q` passed all 23 tests.
+
 ## Next steps
 
-Analyze coupled pelvis motions with the fixed-contact stance Jacobian
-before modifying the joint topology. If such motions can yield forward
-progress, check finite paths, swing-foot placement and joint travel.
-Otherwise compare passive reorientation, rolling and added mobility.
-Evaluate friction,
-actuator feasibility and slip throughout candidate motions. Model
-collision envelopes before evaluating doors or the forward sector.
-Build a passive articulated dummy and explicitly model hardware load
-retention before assessing collapse or power loss. Defer RL,
-musculoskeletal integration and CAD pending mechanical verification.
+Trace a finite fixed-foot path starting along the coupled direction.
+Measure usable forward travel, joint travel and pitch, and check whether
+successive swing placements can recover pelvis attitude and sustain
+progress. Evaluate friction, actuator feasibility and slip throughout
+candidate motions. Model collision envelopes before evaluating doors or
+the forward sector. Build a passive articulated dummy and explicitly
+model hardware load retention before assessing collapse or power loss.
+Defer RL, musculoskeletal integration and CAD pending mechanical
+verification.
